@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baku Teen Hub — Конспекты 5–9 классы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --dusk-blue: #3C4F76;
+      --lilac-ash: #AB9F9D;
+      --pale-oak: #D1BEB0;
+      --lavender: #DDDBF1;
+      --charcoal-blue: #383F51;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #383F51;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(221, 219, 241, 0.9), transparent 44%),
+        radial-gradient(circle at 90% 10%, rgba(209, 190, 176, 0.7), transparent 46%),
+        radial-gradient(circle at 75% 78%, rgba(60, 79, 118, 0.08), transparent 50%),
+        #F7F6F9;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(60, 79, 118, 0.14);
+      box-shadow:
+        0 20px 45px -20px rgba(56, 63, 81, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .subject-tile, .topic-card, .note-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(60, 79, 118, 0.13);
+      box-shadow: 0 14px 30px -16px rgba(56, 63, 81, 0.16);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .subject-tile:hover, .topic-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 38px -16px rgba(60, 79, 118, 0.25);
+      border-color: rgba(60, 79, 118, 0.32);
+    }
+
+    .note-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 32px -16px rgba(60, 79, 118, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#DDDBF1] selection:text-[#383F51]">
+
+  <!-- ШАПКА САЙТА -->
+  <header class="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4">
+    <button onclick="navigateHome()" class="flex items-center gap-3 text-left group">
+      <div class="w-10 h-10 rounded-2xl bg-[#383F51] text-[#DDDBF1] flex items-center justify-center text-base font-semibold shadow-sm group-hover:bg-[#3C4F76] transition">
+        ✦
+      </div>
+      <div>
+        <span class="block text-base sm:text-lg font-bold tracking-tight text-[#383F51]">Baku Teen Hub</span>
+        <span id="header-sub" class="block text-[11px] uppercase tracking-[0.16em] text-[#AB9F9D] font-semibold">5–9 классы • Баку</span>
+      </div>
+    </button>
+
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- Переключатель языка интерфейса и сектора конспектов -->
+      <div class="inline-flex rounded-full bg-white/85 p-1 border border-[#3C4F76]/15 shadow-sm">
+        <button id="lang-btn-ru" onclick="switchSector('ru')" class="px-3 py-1 rounded-full text-xs font-semibold transition">
+          RU
+        </button>
+        <button id="lang-btn-az" onclick="switchSector('az')" class="px-3 py-1 rounded-full text-xs font-semibold transition">
+          AZ
+        </button>
+      </div>
+
+      <!-- Кнопка аккаунта / входа -->
+      <button id="auth-action-btn" onclick="openAuthModal()"
+        class="px-3.5 py-2 rounded-full text-xs font-semibold bg-white/90 hover:bg-[#DDDBF1]/70 text-[#383F51] border border-[#3C4F76]/20 transition">
+        Войти
+      </button>
+
+      <!-- Кнопка загрузки -->
+      <button id="header-upload-btn" onclick="openUploadModal()"
+        class="px-4 py-2 rounded-full text-xs font-semibold bg-[#3C4F76] hover:bg-[#383F51] text-white shadow-sm transition">
+        + Загрузить
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 pb-20 space-y-10">
+
+    <!-- ХЛЕБНЫЕ КРОШКИ / НАВИГАЦИЯ ВНУТРИ САЙТА -->
+    <nav id="breadcrumb-bar" class="hidden flex-wrap items-center gap-2 text-xs font-semibold text-[#383F51]/75">
+      <button id="bc-home-btn" onclick="navigateHome()" class="hover:text-[#3C4F76] underline underline-offset-4">Главная</button>
+      <span id="bc-sep-1" class="hidden text-[#AB9F9D]">/</span>
+      <button id="bc-subject-btn" onclick="backToGrades()" class="hidden hover:text-[#3C4F76] underline underline-offset-4"></button>
+      <span id="bc-sep-2" class="hidden text-[#AB9F9D]">/</span>
+      <span id="bc-grade-label" class="hidden text-[#3C4F76]"></span>
+    </nav>
+
+    <!-- ЭКРАН 1: ГЛАВНАЯ СТРАНИЦА (БАННЕР + КРУПНЫЕ КНОПКИ ПРЕДМЕТОВ) -->
+    <div id="view-home" class="space-y-12">
+      <section class="relative glass-panel rounded-[32px] p-7 sm:p-11 lg:p-14 overflow-hidden">
+        <div class="w-72 h-72 rounded-full absolute -top-20 -right-12 pointer-events-none"
+          style="background: linear-gradient(135deg, rgba(60, 79, 118, 0.22), rgba(221, 219, 241, 0.65)); filter: blur(28px);"></div>
+        <div class="w-64 h-64 rounded-full absolute -bottom-24 left-1/3 pointer-events-none"
+          style="background: linear-gradient(135deg, rgba(209, 190, 176, 0.55), rgba(171, 159, 157, 0.28)); filter: blur(32px);"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-8 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DDDBF1]/80 text-[#3C4F76] text-xs font-semibold">
+              <span>✦</span>
+              <span id="hero-pill">Русский и Азербайджанский секторы • 5–9 классы</span>
+            </div>
+
+            <h1 id="hero-title" class="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.04] font-bold text-[#383F51]">
+              Один ясный конспект сегодня — чей-то уверенный балл завтра.
+            </h1>
+
+            <p id="hero-desc" class="text-sm sm:text-base text-[#383F51]/80 leading-relaxed max-w-2xl">
+              Выбирай свой сектор обучения, открывай предмет и нужный класс (с 5-го по 9-й), находи темы по школьной программе и делись своими конспектами с теми, кто учится на твоём языке.
+            </p>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3.5">
+              <button onclick="scrollToSubjects()" id="hero-cta-primary"
+                class="px-6 py-3.5 rounded-2xl bg-[#383F51] hover:bg-[#3C4F76] text-white text-sm font-semibold shadow-md transition">
+                Выбрать предмет ↓
+              </button>
+              <button onclick="openUploadModal()" id="hero-cta-secondary"
+                class="px-6 py-3.5 rounded-2xl bg-white/90 hover:bg-[#DDDBF1]/65 text-[#383F51] border border-[#3C4F76]/20 text-sm font-semibold transition">
+                Прикрепить конспект
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <div class="rounded-3xl bg-[#383F51] text-[#F7F6F9] p-6 space-y-5 shadow-xl">
+              <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <span id="side-card-label" class="text-xs uppercase tracking-[0.14em] text-[#DDDBF1]/80 font-semibold">Твой вклад</span>
+                <span class="text-sm">✦</span>
+              </div>
+
+              <p id="side-card-quote" class="text-xs sm:text-sm leading-relaxed text-[#F7F6F9]/90">
+                Когда ты разбираешь тему сам и выкладываешь аккуратный конспект в свой класс, ты помогаешь десяткам ребят не застрять на ровном месте.
+              </p>
+
+              <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[#D1BEB0]">
+                <span id="side-sector-name">Сектор: Русский</span>
+                <span id="total-notes-badge" class="px-2.5 py-1 rounded-full bg-white/10 text-white font-semibold">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- КРУПНЫЕ КНОПКИ ПРЕДМЕТОВ -->
+      <section id="subjects-section" class="space-y-6 scroll-mt-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span id="subjects-kicker" class="text-xs uppercase tracking-[0.16em] font-semibold text-[#AB9F9D]">Дисциплины</span>
+            <h2 id="subjects-heading" class="font-editorial text-3xl sm:text-4xl font-bold text-[#383F51] mt-1">Выбери предмет</h2>
+          </div>
+          <p id="subjects-hint" class="text-xs sm:text-sm text-[#383F51]/70 max-w-md">
+            Нажми на предмет, чтобы перейти к классам (5–9) и темам учебника в выбранном секторе.
+          </p>
+        </div>
+
+        <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+    </div>
+
+    <!-- ЭКРАН 2: ВЫБОР КЛАССА (5, 6, 7, 8, 9) ВНУТРИ ВЫБРАННОГО ПРЕДМЕТА -->
+    <div id="view-grades" class="hidden space-y-8">
+      <div class="glass-panel rounded-[28px] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="grade-view-icon" class="w-14 h-14 rounded-2xl bg-[#3C4F76] text-white flex items-center justify-center text-2xl font-bold shadow-sm">∑</div>
+          <div>
+            <span id="grade-view-kicker" class="text-xs uppercase tracking-[0.15em] font-semibold text-[#AB9F9D]">Выбор класса</span>
+            <h2 id="grade-view-title" class="font-editorial text-3xl sm:text-4xl font-bold text-[#383F51]">Математика</h2>
+            <p id="grade-view-desc" class="text-xs sm:text-sm text-[#383F51]/75 mt-1"></p>
+          </div>
+        </div>
+
+        <button id="back-to-subjects-btn" onclick="navigateHome()" class="px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-[#DDDBF1]/65 text-[#383F51] border border-[#3C4F76]/20 text-xs font-semibold transition">
+          ← Все предметы
+        </button>
+      </div>
+
+      <div id="grades-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+    </div>
+
+    <!-- ЭКРАН 3: ТЕМЫ УЧЕБНИКА ДЛЯ ВЫБРАННОГО ПРЕДМЕТА И КЛАССА + КОНСПЕКТЫ -->
+    <div id="view-topics" class="hidden space-y-8">
+      <div class="glass-panel rounded-[28px] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span id="topics-view-kicker" class="text-xs uppercase tracking-[0.15em] font-semibold text-[#3C4F76]">Темы по программе</span>
+          <h2 id="topics-view-title" class="font-editorial text-3xl sm:text-4xl font-bold text-[#383F51] mt-1"></h2>
+          <p id="topics-view-sub" class="text-xs sm:text-sm text-[#383F51]/75 mt-1"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="back-to-grades-btn" onclick="backToGrades()" class="px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-[#DDDBF1]/65 text-[#383F51] border border-[#3C4F76]/20 text-xs font-semibold transition">
+            ← Другой класс
+          </button>
+          <button id="topics-upload-btn" onclick="openUploadModal()" class="px-4 py-2.5 rounded-2xl bg-[#3C4F76] hover:bg-[#383F51] text-white text-xs font-semibold transition">
+            + Добавить конспект
+          </button>
+        </div>
+      </div>
+
+      <div id="topics-list" class="space-y-6"></div>
+    </div>
+
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО: РЕГИСТРАЦИЯ / ВХОД (GOOGLE / GITHUB) + ВЫБОР ЯЗЫКА -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-[#383F51]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-[28px] max-w-md w-full p-6 sm:p-8 space-y-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.15em] font-semibold text-[#3C4F76]">Baku Teen Hub</span>
+          <h3 id="auth-modal-title" class="font-editorial text-3xl font-bold text-[#383F51] mt-1">Вход и сектор обучения</h3>
+          <p id="auth-modal-desc" class="text-xs sm:text-sm text-[#383F51]/75 mt-1">
+            Выбери язык обучения, чтобы видеть конспекты своего сектора, и войди через Google или GitHub.
+          </p>
+        </div>
+        <button onclick="closeAuthModal()" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#DDDBF1]/70 text-[#383F51]">✕</button>
+      </div>
+
+      <!-- Шаг выбора языка / сектора -->
+      <div class="space-y-2">
+        <label id="sector-label" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76]">
+          Язык обучения (сектор)
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="modal-sector-ru" onclick="chooseSectorInModal('ru')"
+            class="p-3.5 rounded-2xl border text-left transition">
+            <span id="modal-ru-title" class="block text-sm font-bold">Русский сектор</span>
+            <span id="modal-ru-sub" class="block text-[11px] opacity-75">Конспекты на русском</span>
+          </button>
+          <button type="button" id="modal-sector-az" onclick="chooseSectorInModal('az')"
+            class="p-3.5 rounded-2xl border text-left transition">
+            <span id="modal-az-title" class="block text-sm font-bold">Azərbaycan bölməsi</span>
+            <span id="modal-az-sub" class="block text-[11px] opacity-75">Azərbaycan dilində</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Кнопки OAuth (Google и GitHub) -->
+      <div id="oauth-buttons-box" class="space-y-3">
+        <button onclick="signInWithProvider('google')"
+          class="w-full py-3 px-4 rounded-2xl bg-[#383F51] hover:bg-[#3C4F76] text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+          <span>G</span>
+          <span id="btn-google-text">Продолжить с Google</span>
+        </button>
+
+        <button onclick="signInWithProvider('github')"
+          class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#DDDBF1]/60 text-[#383F51] border border-[#3C4F76]/25 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+          <span>⌘</span>
+          <span id="btn-github-text">Продолжить с GitHub</span>
+        </button>
+      </div>
+
+      <div id="signed-in-box" class="hidden space-y-3 pt-2 border-t border-[#3C4F76]/15">
+        <p id="signed-in-info" class="text-xs text-[#383F51]/80 font-medium"></p>
+        <div class="flex gap-2.5">
+          <button id="save-sector-btn" onclick="saveSectorAndClose()"
+            class="flex-1 py-2.5 px-4 rounded-2xl bg-[#3C4F76] text-white text-xs font-semibold">
+            Сохранить сектор
+          </button>
+          <button id="sign-out-btn" onclick="signOutUser()"
+            class="py-2.5 px-4 rounded-2xl bg-[#D1BEB0]/50 text-[#383F51] text-xs font-semibold">
+            Выйти
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ЗАГРУЗКА КОНСПЕКТА В ПРЕДМЕТ / КЛАСС / ТЕМУ -->
+  <div id="upload-modal" class="hidden fixed inset-0 z-50 bg-[#383F51]/45 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-[28px] max-w-lg w-full p-6 sm:p-8 space-y-5 my-8">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="upload-kicker" class="text-xs uppercase tracking-[0.15em] font-semibold text-[#3C4F76]">Новый конспект</span>
+          <h3 id="upload-title" class="font-editorial text-3xl font-bold text-[#383F51] mt-1">Прикрепить материал</h3>
+        </div>
+        <button onclick="closeUploadModal()" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#DDDBF1]/70 text-[#383F51]">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label id="lbl-form-lang" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Сектор / Язык</label>
+          <select id="form-lang" onchange="syncFormTopics()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]">
+            <option value="ru">Русский сектор</option>
+            <option value="az">Azərbaycan bölməsi</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="lbl-form-subject" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Предмет</label>
+          <select id="form-subject" onchange="syncFormTopics()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]"></select>
+        </div>
+
+        <div>
+          <label id="lbl-form-grade" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Класс</label>
+          <select id="form-grade" onchange="syncFormTopics()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]">
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="lbl-form-topic" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Тема учебника</label>
+          <select id="form-topic"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]"></select>
+        </div>
+
+        <div>
+          <label id="lbl-form-author" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Автор</label>
+          <input id="form-author" type="text" placeholder="Имя или ник"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]" />
+        </div>
+
+        <div>
+          <label id="lbl-form-link" class="block text-xs font-semibold uppercase tracking-wider text-[#3C4F76] mb-1">Ссылка на конспект</label>
+          <input id="form-link" type="url" placeholder="https://drive.google.com/..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white/90 border border-[#3C4F76]/20 text-xs sm:text-sm text-[#383F51]" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button id="submit-note-btn" onclick="submitNote()"
+          class="px-6 py-3 rounded-2xl bg-[#3C4F76] hover:bg-[#383F51] text-white text-xs sm:text-sm font-semibold transition">
+          Опубликовать
+        </button>
+        <span id="form-status" class="text-xs font-semibold text-[#3C4F76]"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://cpnwxfisakgucwcemrqk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_sXpaLdcAnguU9T7-F-dIjw_baGInw6h';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const GRADES = [5, 6, 7, 8, 9];
+
+    const CURRICULUM = {
+      math: {
+        id: 'math',
+        symbol: '∑',
+        accent: 'bg-[#3C4F76]',
+        iconBox: 'bg-[#3C4F76] text-white',
+        chip: 'bg-[#DDDBF1]/80 text-[#3C4F76]',
+        name: { ru: 'Математика', az: 'Riyaziyyat' },
+        desc: {
+          ru: 'Натуральные числа, дроби, уравнения, функции, алгебра и геометрия (5–9 классы).',
+          az: 'Natural ədədlər, kəsrlər, tənliklər, funksiyalar, cəbr və həndəsə (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['Натуральные числа и шкалы', 'Обыкновенные и десятичные дроби', 'Уравнения и текстовые задачи', 'Проценты и среднее арифметическое', 'Начальные геометрические фигуры'],
+            az: ['Natural ədədlər və ədəd oxu', 'Adi və onluq kəsrlər', 'Tənliklər və mətn məsələləri', 'Faiz və ədədi orta', 'İlkin həndəsi fiqurlar']
+          },
+          6: {
+            ru: ['Делимость чисел, НОД и НОК', 'Отношения, пропорции и масштаб', 'Рациональные числа и координатная прямая', 'Буквенные выражения и линейные уравнения', 'Окружность, круг и площади фигур'],
+            az: ['Ədədlərin bölünməsi, ƏBOB və ƏKOB', 'Nisbət, tənasüb və miqyas', 'Rasional ədədlər və ədəd oxu', 'Hərfi ifadələr və xətti tənliklər', 'Çevrə, dairə və fiqurların sahəsi']
+          },
+          7: {
+            ru: ['Степень с натуральным показателем и одночлены', 'Многочлены и формулы сокращённого умножения', 'Системы линейных уравнений', 'Линейная функция и её график', 'Начала геометрии и признаки равенства треугольников'],
+            az: ['Natural üstlü qüvvət və birhədlilər', 'Çoxhədlilər və müxtəsər vurma düsturları', 'Xətti tənliklər sistemləri', 'Xətti funksiya və onun qrafiki', 'Üçbucaqların bərabərlik əlamətləri']
+          },
+          8: {
+            ru: ['Квадратные корни и действительные числа', 'Квадратные уравнения и теорема Виета', 'Квадратичная функция и неравенства', 'Четырёхугольники: параллелограмм, трапеция, ромб', 'Подобие треугольников и теорема Пифагора'],
+            az: ['Kvadrat köklər və həqiqi ədədlər', 'Kvadrat tənliklər və Viyet teoremi', 'Kvadratik funksiya və bərabərsizliklər', 'Dördbucaqlılar: paraleloqram, trapesiya, romb', 'Üçbucaqların oxşarlığı və Pifaqor teoremi']
+          },
+          9: {
+            ru: ['Неравенства и системы неравенств', 'Арифметическая и геометрическая прогрессии', 'Степенная функция и элементы комбинаторики', 'Тригонометрические функции острого угла', 'Векторы, координаты и правильные многоугольники'],
+            az: ['Bərabərsizliklər və bərabərsizliklər sistemləri', 'Ədədi və həndəsi silsilələr', 'Qüvvət funksiyası və kombinatorika elementləri', 'İti bucağın triqonometrik funksiyaları', 'Vektorlar, koordinatlar və düzgün çoxbucaqlılar']
+          }
+        }
+      },
+      physics: {
+        id: 'physics',
+        symbol: '⚛',
+        accent: 'bg-[#383F51]',
+        iconBox: 'bg-[#383F51] text-[#DDDBF1]',
+        chip: 'bg-[#D1BEB0]/55 text-[#383F51]',
+        name: { ru: 'Физика', az: 'Fizika' },
+        desc: {
+          ru: 'Механика, тепловые явления, электричество, магнетизм и оптика по программе 5–9 классов.',
+          az: 'Mexanika, istilik hadisələri, elektrik, maqnetizm və optika (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['Природа и физические явления', 'Измерение величин и точность приборов', 'Строение вещества: молекулы и атомы', 'Движение и взаимодействие тел'],
+            az: ['Təbiət və fiziki hadisələr', 'Kəmiyyətlərin ölçülməsi və cihazlar', 'Maddənin quruluşu: molekullar və atomlar', 'Cismlərin hərəkəti və qarşılıqlı təsiri']
+          },
+          6: {
+            ru: ['Механическое движение, путь и скорость', 'Масса, плотность и сила', 'Давление твёрдых тел, жидкостей и газов', 'Работа и мощность'],
+            az: ['Mexaniki hərəkət, yol və sürət', 'Kütlə, sıxlıq və qüvvə', 'Bərk cisim, maye və qazların təzyiqi', 'İş və güc']
+          },
+          7: {
+            ru: ['Равномерное и равноускоренное движение', 'Законы Ньютона и гравитация', 'Импульс и законы сохранения', 'Механические колебания и волны'],
+            az: ['Bərabərsürətli və bərabəryeyinləşən hərəkət', 'Nyuton qanunları və cazibə', 'İmpuls və saxlanma qanunları', 'Mexaniki rəqslər və dalğalar']
+          },
+          8: {
+            ru: ['Внутренняя энергия и способы её изменения', 'Теплопередача и агрегатные состояния', 'Электростатика и электрическое поле', 'Постоянный электрический ток и закон Ома'],
+            az: ['Daxili enerji və onun dəyişmə üsulları', 'İstilikvermə və aqreqat halları', 'Elektrostatika və elektrik sahəsi', 'Sabit elektrik cərəyanı və Om qanunu']
+          },
+          9: {
+            ru: ['Магнитное поле и электромагнитная индукция', 'Электромагнитные волны и переменный ток', 'Геометрическая оптика: отражение и преломление', 'Линзы и оптические приборы'],
+            az: ['Maqnit sahəsi və elektromaqnit induksiya', 'Elektromaqnit dalğaları və dəyişən cərəyan', 'Həndəsi optika: əks və sınma', 'Linzalar və optik cihazlar']
+          }
+        }
+      },
+      history: {
+        id: 'history',
+        symbol: '🏛',
+        accent: 'bg-[#AB9F9D]',
+        iconBox: 'bg-[#AB9F9D] text-white',
+        chip: 'bg-[#D1BEB0]/50 text-[#383F51]',
+        name: { ru: 'История', az: 'Tarix' },
+        desc: {
+          ru: 'Древний мир, Средневековье, история Азербайджана и всеобщая история для 5–9 классов.',
+          az: 'Qədim dünya, Orta əsrlər, Azərbaycan tarixi və ümumi tarix (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['Историческое время и источники', 'Первобытное общество', 'Древний Восток и античность', 'Начало истории на территории Азербайджана'],
+            az: ['Tarixi zaman və mənbələr', 'İbtidai icma quruluşu', 'Qədim Şərq və antik dövr', 'Azərbaycan ərazisində tarixin başlanğıcı']
+          },
+          6: {
+            ru: ['Древний мир: Египет, Месопотамия, Греция, Рим', 'Ранние государства и племена Кавказа', 'Культура и быт древних народов'],
+            az: ['Qədim dünya: Misir, Mesopotamiya, Yunanıstan, Roma', 'Qafqazda ilkin dövlətlər və tayfalar', 'Qədim xalqların mədəniyyəti və məişəti']
+          },
+          7: {
+            ru: ['Раннее и развитое Средневековье', 'Государство Ширваншахов и феодальные государства', 'Культура и наука Средневековья'],
+            az: ['Erkən və inkişaf etmiş Orta əsrlər', 'Şirvanşahlar və feodal dövlətləri', 'Orta əsrlər mədəniyyəti və elmi']
+          },
+          8: {
+            ru: ['Новое время: великие перемены и реформы', 'Азербайджан в XVIII–XIX веках', 'Международные отношения и освободительные движения'],
+            az: ['Yeni dövr: böyük dəyişikliklər və islahatlar', 'Azərbaycan XVIII–XIX əsrlərdə', 'Beynəlxalq münasibətlər və azadlıq hərəkatları']
+          },
+          9: {
+            ru: ['Первая четверть XX века и АДР', 'Мировые войны и геополитика XX века', 'Независимость Азербайджана и современный мир'],
+            az: ['XX əsrin birinci rübü və AXC', 'Dünya müharibələri və XX əsr geosiyasəti', 'Azərbaycanın müstəqilliyi və müasir dünya']
+          }
+        }
+      },
+      english: {
+        id: 'english',
+        symbol: 'Aa',
+        accent: 'bg-[#3C4F76]',
+        iconBox: 'bg-[#DDDBF1] text-[#3C4F76]',
+        chip: 'bg-[#DDDBF1]/65 text-[#383F51]',
+        name: { ru: 'Английский язык', az: 'İngilis dili' },
+        desc: {
+          ru: 'Времена, артикли, модальные глаголы, словообразование и лексика по классам 5–9.',
+          az: 'Zaman formaları, artikllər, modal fellər, söz yaradıcılığı və lüğət (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['To Be, Have Got и Present Simple', 'Articles (a/an/the) и Plural Nouns', 'School, Family и Daily Routine'],
+            az: ['To Be, Have Got və Present Simple', 'Artikllər (a/an/the) və cəm isimlər', 'Məktəb, ailə və gündəlik rejim']
+          },
+          6: {
+            ru: ['Present Continuous vs Present Simple', 'Past Simple и правильные/неправильные глаголы', 'Countable/Uncountable и Some/Any/Much/Many'],
+            az: ['Present Continuous və Present Simple', 'Past Simple və qaydalı/qaydasız fellər', 'Sayılan/sayılmayan isimlər və Some/Any/Much/Many']
+          },
+          7: {
+            ru: ['Present Perfect и Past Simple', 'Degrees of Comparison (степени сравнения)', 'Prepositions of Time & Place'],
+            az: ['Present Perfect və Past Simple', 'Sifətin müqayisə dərəcələri', 'Zaman və məkan sözönüləri']
+          },
+          8: {
+            ru: ['Passive Voice (страдательный залог)', 'Modal Verbs (can, must, should, have to)', 'Reported Speech и Relative Clauses'],
+            az: ['Məchul növ (Passive Voice)', 'Modal fellər (can, must, should, have to)', 'Vasitəsiz və vasitəli nitq']
+          },
+          9: {
+            ru: ['Conditionals (условные предложения 0, 1, 2)', 'Future Forms и Time Clauses', 'Phrasal Verbs, Idioms и Word Formation'],
+            az: ['Şərt cümlələri (Conditionals 0, 1, 2)', 'Gələcək zaman formaları', 'Frazeoloji fellər, idiomlar və söz yaradıcılığı']
+          }
+        }
+      },
+      informatics: {
+        id: 'informatics',
+        symbol: '</>',
+        accent: 'bg-[#383F51]',
+        iconBox: 'bg-[#D1BEB0] text-[#383F51]',
+        chip: 'bg-[#DDDBF1]/55 text-[#383F51]',
+        name: { ru: 'Информатика', az: 'İnformatika' },
+        desc: {
+          ru: 'Информация, системы счисления, алгоритмы, логика и основы программирования (5–9 классы).',
+          az: 'İnformasiya, say sistemləri, alqoritmlər, məntiq və proqramlaşdırma (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['Информация и способы её передачи', 'Устройство компьютера и операционная система', 'Файлы, папки и текстовые редакторы'],
+            az: ['İnformasiya və onun ötürülmə üsulları', 'Kompüterin quruluşu və əməliyyat sistemi', 'Fayllar, qovluqlar və mətn redaktorları']
+          },
+          6: {
+            ru: ['Измерение информации и единицы объёма', 'Алгоритмы и исполнители', 'Таблицы, схемы и презентации'],
+            az: ['İnformasiyanın ölçülməsi və həcm vahidləri', 'Alqoritmlər və icraçılar', 'Cədvəllər, sxemlər və təqdimatlar']
+          },
+          7: {
+            ru: ['Двоичная система счисления', 'Ветвление и циклы в алгоритмах', 'Работа с электронными таблицами'],
+            az: ['İkilik say sistemi', 'Alqoritmlərdə budaqlanma və dövrlər', 'Elektron cədvəllərlə iş']
+          },
+          8: {
+            ru: ['Логические выражения и таблицы истинности', 'Переменные, типы данных и ветвления в коде', 'Циклы и обработка массивов'],
+            az: ['Məntiqi ifadələr və həqiqilik cədvəlləri', 'Dəyişənlər, verilənlər tipləri və şərtlər', 'Dövrlər və massivlərin emalı']
+          },
+          9: {
+            ru: ['Системы счисления: перевод и арифметика', 'Моделирование и обработка данных', 'Базовые алгоритмы и поиск/сортировка'],
+            az: ['Say sistemləri: çevirmə və əməliyyatlar', 'Modelləşdirmə və verilənlərin emalı', 'Əsas alqoritmlər, axtarış və çeşidləmə']
+          }
+        }
+      },
+      chemistry: {
+        id: 'chemistry',
+        symbol: '⚗',
+        accent: 'bg-[#AB9F9D]',
+        iconBox: 'bg-[#3C4F76] text-[#DDDBF1]',
+        chip: 'bg-[#D1BEB0]/55 text-[#383F51]',
+        name: { ru: 'Химия', az: 'Kimya' },
+        desc: {
+          ru: 'Вещества, атомы и молекулы, классы неорганических соединений и реакции (5–9 классы).',
+          az: 'Maddələr, atom və molekullar, qeyri-üzvi birləşmələr və reaksiyalar (5–9-cu siniflər).'
+        },
+        topics: {
+          5: {
+            ru: ['Вещества вокруг нас и их свойства', 'Смеси и способы разделения'],
+            az: ['Ətrafımızdakı maddələr və xassələri', 'Qarışıqlar və ayrılma üsulları']
+          },
+          6: {
+            ru: ['Физические и химические явления', 'Вода и растворы в природе'],
+            az: ['Fiziki və kimyəvi hadisələr', 'Təbiətdə su və məhlullar']
+          },
+          7: {
+            ru: ['Атомы, молекулы и химические элементы', 'Валентность и составление формул', 'Кислород, оксиды и горение', 'Водород, кислоты и соли'],
+            az: ['Atomlar, molekullar və kimyəvi elementlər', 'Valentlik və formulların tərtibi', 'Oksigen, oksidlər və yanma', 'Hidrogen, turşular və duzlar']
+          },
+          8: {
+            ru: ['Периодический закон и таблица Менделеева', 'Строение атома и химическая связь', 'Количество вещества и молярный объём', 'Основные классы неорганических соединений'],
+            az: ['Dövri qanun və D.İ.Mendeleyevin dövri sistemi', 'Atomun quruluşu və kimyəvi rabitə', 'Maddə miqdarı və molyar həcm', 'Qeyri-üzvi birləşmələrin əsas sinifləri']
+          },
+          9: {
+            ru: ['Электролитическая диссоциация и ионные реакции', 'Окислительно-восстановительные реакции', 'Металлы и неметаллы: свойства и получение', 'Начала органической химии'],
+            az: ['Elektrolitik dissosiasiya və ion reaksiyaları', 'Reduksiya-oksidləşmə reaksiyaları', 'Metallər və qeyrimetallər', 'Üzvi kimyanın əsasları']
+          }
+        }
+      }
+    };
+
+    const UI_TEXT = {
+      ru: {
+        headerSub: '5–9 классы • Баку',
+        navHome: 'Главная',
+        loginBtn: 'Войти / Сектор',
+        uploadBtn: '+ Загрузить',
+        heroPill: 'Русский и Азербайджанский секторы • 5–9 классы',
+        heroTitle: 'Один ясный конспект сегодня — чей-то уверенный балл завтра.',
+        heroDesc: 'Выбирай свой сектор обучения, открывай предмет и нужный класс (с 5-го по 9-й), находи темы по школьной программе и делись своими конспектами с теми, кто учится на твоём языке.',
+        heroCtaPrimary: 'Выбрать предмет ↓',
+        heroCtaSecondary: 'Прикрепить конспект',
+        sideCardLabel: 'Твой вклад',
+        sideCardQuote: 'Когда ты разбираешь тему сам и выкладываешь аккуратный конспект в свой класс, ты помогаешь десяткам ребят не застрять на ровном месте.',
+        sideSectorPrefix: 'Сектор: Русский',
+        subjectsKicker: 'Дисциплины',
+        subjectsHeading: 'Выбери предмет',
+        subjectsHint: 'Нажми на предмет, чтобы перейти к классам (5–9) и темам учебника в русском секторе.',
+        gradeViewKicker: 'Выбор класса',
+        gradeLabel: (g) => `${g} класс`,
+        gradeSub: 'Темы учебника и конспекты',
+        topicsCountLabel: (n) => `${n} ${n === 1 ? 'тема' : (n >= 2 && n <= 4 ? 'темы' : 'тем')}`,
+        openGradeBtn: 'Открыть темы',
+        topicsViewKicker: 'Темы по программе',
+        allSubjectsBtn: '← Все предметы',
+        otherGradeBtn: '← Другой класс',
+        openNoteBtn: 'Открыть конспект ↗',
+        addInTopicBtn: '+ Добавить в тему',
+        noNotesInTopic: 'Пока нет конспектов по этой теме — добавь первый разбор.',
+        notesCount: (n) => `${n} ${n === 1 ? 'конспект' : (n >= 2 && n <= 4 ? 'конспекта' : 'конспектов')}`,
+        authModalTitle: 'Вход и сектор обучения',
+        authModalDesc: 'Выбери язык обучения, чтобы видеть конспекты своего сектора, и войди через Google или GitHub.',
+        sectorLabel: 'Язык обучения (сектор)',
+        modalRuTitle: 'Русский сектор',
+        modalRuSub: 'Конспекты на русском',
+        modalAzTitle: 'Azərbaycan bölməsi',
+        modalAzSub: 'Azərbaycan dilində',
+        btnGoogle: 'Продолжить с Google',
+        btnGithub: 'Продолжить с GitHub',
+        saveSectorBtn: 'Сохранить сектор',
+        signOutBtn: 'Выйти',
+        uploadKicker: 'Новый конспект',
+        uploadTitle: 'Прикрепить материал',
+        lblLang: 'Сектор / Язык',
+        lblSubject: 'Предмет',
+        lblGrade: 'Класс',
+        lblTopic: 'Тема учебника',
+        lblAuthor: 'Автор',
+        lblLink: 'Ссылка на конспект',
+        placeholderAuthor: 'Имя или ник',
+        submitNoteBtn: 'Опубликовать'
+      },
+      az: {
+        headerSub: '5–9-cu siniflər • Bakı',
+        navHome: 'Ana səhifə',
+        loginBtn: 'Daxil ol / Bölmə',
+        uploadBtn: '+ Yüklə',
+        heroPill: 'Rus və Azərbaycan bölmələri • 5–9-cu siniflər',
+        heroTitle: 'Bu gün paylaşılan aydın qeyd — sabah kiminsə inamlı balıdır.',
+        heroDesc: 'Tədris bölməni seç, fənni və sinfi (5–9) aç, dərslik mövzularını tap və öz dilində hazırlaşan yoldaşlarınla konspektlərini paylaş.',
+        heroCtaPrimary: 'Fənn seç ↓',
+        heroCtaSecondary: 'Konspekt əlavə et',
+        sideCardLabel: 'Sənin töhfən',
+        sideCardQuote: 'Mövzunu özün anlayıb səliqəli konspekti sinfinə əlavə edəndə onlarla şagirdə çətin yerdə ilişib qalmamağa kömək edirsən.',
+        sideSectorPrefix: 'Bölmə: Azərbaycan',
+        subjectsKicker: 'Fənlər',
+        subjectsHeading: 'Fənn seç',
+        subjectsHint: 'Azərbaycan bölməsi üzrə 5–9-cu siniflərə və dərslik mövzularına keçmək üçün fənni seç.',
+        gradeViewKicker: 'Sinif seçimi',
+        gradeLabel: (g) => `${g}-ci sinif`,
+        gradeSub: 'Dərslik mövzuları və konspektlər',
+        topicsCountLabel: (n) => `${n} mövzu`,
+        openGradeBtn: 'Mövzuları aç',
+        topicsViewKicker: 'Proqram üzrə mövzular',
+        allSubjectsBtn: '← Bütün fənlər',
+        otherGradeBtn: '← Başqa sinif',
+        openNoteBtn: 'Konspekti aç ↗',
+        addInTopicBtn: '+ Mövzuya əlavə et',
+        noNotesInTopic: 'Bu mövzu üzrə hələ konspekt yoxdur — ilk qeydi sən əlavə et.',
+        notesCount: (n) => `${n} konspekt`,
+        authModalTitle: 'Daxil ol və tədris bölməsi',
+        authModalDesc: 'Öz bölmənin konspektlərini görmək üçün tədris dilini seç və Google ya da GitHub ilə daxil ol.',
+        sectorLabel: 'Tədris dili (bölmə)',
+        modalRuTitle: 'Русский сектор',
+        modalRuSub: 'Конспекты на русском',
+        modalAzTitle: 'Azərbaycan bölməsi',
+        modalAzSub: 'Azərbaycan dilində',
+        btnGoogle: 'Google ilə davam et',
+        btnGithub: 'GitHub ilə davam et',
+        saveSectorBtn: 'Bölməni yadda saxla',
+        signOutBtn: 'Çıxış',
+        uploadKicker: 'Yeni konspekt',
+        uploadTitle: 'Material əlavə et',
+        lblLang: 'Bölmə / Dil',
+        lblSubject: 'Fənn',
+        lblGrade: 'Sinif',
+        lblTopic: 'Dərslik mövzusu',
+        lblAuthor: 'Müəllif',
+        lblLink: 'Konspektə keçid',
+        placeholderAuthor: 'Ad və ya ləqəb',
+        submitNoteBtn: 'Paylaş'
+      }
+    };
+
+    let sectorLang = localStorage.getItem('baku_hub_lang') || 'ru';
+    let modalSectorChoice = sectorLang;
+    let currentUser = null;
+    let allNotes = [];
+
+    let routeState = {
+      screen: 'home',
+      subjectId: null,
+      grade: null
+    };
+
+    function t() {
+      return UI_TEXT[sectorLang] || UI_TEXT.ru;
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = sectorLang;
+      document.getElementById('header-sub').textContent = tr.headerSub;
+      document.getElementById('bc-home-btn').textContent = tr.navHome;
+      document.getElementById('auth-action-btn').textContent = currentUser
+        ? `${currentUser.email ? currentUser.email.split('@')[0] : 'Account'} (${sectorLang.toUpperCase()})`
+        : tr.loginBtn;
+      document.getElementById('header-upload-btn').textContent = tr.uploadBtn;
+      document.getElementById('hero-pill').textContent = tr.heroPill;
+      document.getElementById('hero-title').textContent = tr.heroTitle;
+      document.getElementById('hero-desc').textContent = tr.heroDesc;
+      document.getElementById('hero-cta-primary').textContent = tr.heroCtaPrimary;
+      document.getElementById('hero-cta-secondary').textContent = tr.heroCtaSecondary;
+      document.getElementById('side-card-label').textContent = tr.sideCardLabel;
+      document.getElementById('side-card-quote').textContent = tr.sideCardQuote;
+      document.getElementById('side-sector-name').textContent = tr.sideSectorPrefix;
+      document.getElementById('subjects-kicker').textContent = tr.subjectsKicker;
+      document.getElementById('subjects-heading').textContent = tr.subjectsHeading;
+      document.getElementById('subjects-hint').textContent = tr.subjectsHint;
+
+      document.getElementById('grade-view-kicker').textContent = tr.gradeViewKicker;
+      document.getElementById('back-to-subjects-btn').textContent = tr.allSubjectsBtn;
+      document.getElementById('topics-view-kicker').textContent = tr.topicsViewKicker;
+      document.getElementById('back-to-grades-btn').textContent = tr.otherGradeBtn;
+      document.getElementById('topics-upload-btn').textContent = tr.uploadBtn;
+
+      document.getElementById('auth-modal-title').textContent = tr.authModalTitle;
+      document.getElementById('auth-modal-desc').textContent = tr.authModalDesc;
+      document.getElementById('sector-label').textContent = tr.sectorLabel;
+      document.getElementById('modal-ru-title').textContent = tr.modalRuTitle;
+      document.getElementById('modal-ru-sub').textContent = tr.modalRuSub;
+      document.getElementById('modal-az-title').textContent = tr.modalAzTitle;
+      document.getElementById('modal-az-sub').textContent = tr.modalAzSub;
+      document.getElementById('btn-google-text').textContent = tr.btnGoogle;
+      document.getElementById('btn-github-text').textContent = tr.btnGithub;
+      document.getElementById('save-sector-btn').textContent = tr.saveSectorBtn;
+      document.getElementById('sign-out-btn').textContent = tr.signOutBtn;
+
+      document.getElementById('upload-kicker').textContent = tr.uploadKicker;
+      document.getElementById('upload-title').textContent = tr.uploadTitle;
+      document.getElementById('lbl-form-lang').textContent = tr.lblLang;
+      document.getElementById('lbl-form-subject').textContent = tr.lblSubject;
+      document.getElementById('lbl-form-grade').textContent = tr.lblGrade;
+      document.getElementById('lbl-form-topic').textContent = tr.lblTopic;
+      document.getElementById('lbl-form-author').textContent = tr.lblAuthor;
+      document.getElementById('lbl-form-link').textContent = tr.lblLink;
+      document.getElementById('form-author').placeholder = tr.placeholderAuthor;
+      document.getElementById('submit-note-btn').textContent = tr.submitNoteBtn;
+
+      const ruBtn = document.getElementById('lang-btn-ru');
+      const azBtn = document.getElementById('lang-btn-az');
+      ruBtn.className = `px-3 py-1 rounded-full text-xs font-semibold transition ${sectorLang === 'ru' ? 'bg-[#3C4F76] text-white' : 'text-[#383F51]'}`;
+      azBtn.className = `px-3 py-1 rounded-full text-xs font-semibold transition ${sectorLang === 'az' ? 'bg-[#3C4F76] text-white' : 'text-[#383F51]'}`;
+    }
+
+    function switchSector(lang) {
+      sectorLang = lang;
+      localStorage.setItem('baku_hub_lang', lang);
+      applyStaticTranslations();
+      renderCurrentScreen();
+    }
+
+    function sectorNotes() {
+      return allNotes.filter(n => (n.lang || 'ru') === sectorLang);
+    }
+
+    function renderBreadcrumb() {
+      const bar = document.getElementById('breadcrumb-bar');
+      const sep1 = document.getElementById('bc-sep-1');
+      const subjBtn = document.getElementById('bc-subject-btn');
+      const sep2 = document.getElementById('bc-sep-2');
+      const gradeLbl = document.getElementById('bc-grade-label');
+
+      if (routeState.screen === 'home') {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      document.getElementById('bc-home-btn').textContent = t().navHome;
+      const subj = CURRICULUM[routeState.subjectId];
+      subjBtn.textContent = subj ? subj.name[sectorLang] : '';
+      subjBtn.classList.remove('hidden');
+      sep1.classList.remove('hidden');
+
+      if (routeState.screen === 'topics' && routeState.grade) {
+        sep2.classList.remove('hidden');
+        gradeLbl.textContent = t().gradeLabel(routeState.grade);
+        gradeLbl.classList.remove('hidden');
+      } else {
+        sep2.classList.add('hidden');
+        gradeLbl.classList.add('hidden');
+      }
+    }
+
+    function renderHomeSubjects() {
+      const notes = sectorNotes();
+      document.getElementById('total-notes-badge').textContent = notes.length;
+
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = Object.values(CURRICULUM).map(subj => {
+        const count = notes.filter(n => n.subject === subj.id).length;
+        return `
+          <button type="button" onclick="openSubjectGrades('${subj.id}')"
+            class="subject-tile rounded-[26px] p-6 text-left flex flex-col justify-between gap-5 group">
+            <div class="h-1.5 w-full ${subj.accent} rounded-full opacity-85"></div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl ${subj.iconBox} flex items-center justify-center text-lg font-bold shadow-sm group-hover:scale-105 transition-transform">
+                  ${subj.symbol}
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full ${subj.chip}">
+                  ${t().notesCount(count)}
+                </span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-[#383F51] flex items-center justify-between">
+                  <span>${subj.name[sectorLang]}</span>
+                  <span class="text-sm text-[#3C4F76] group-hover:translate-x-1 transition-transform">→</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-[#383F51]/70 mt-1.5 leading-relaxed">${subj.desc[sectorLang]}</p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-[#3C4F76]/10 flex items-center justify-between text-[11px] font-medium text-[#AB9F9D]">
+              <span>5 • 6 • 7 • 8 • 9</span>
+              <span class="text-[#3C4F76] font-semibold">${t().gradeLabel(5)}–${t().gradeLabel(9)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGradesScreen() {
+      const subj = CURRICULUM[routeState.subjectId];
+      if (!subj) return;
+      const notes = sectorNotes().filter(n => n.subject === subj.id);
+
+      document.getElementById('grade-view-icon').className = `w-14 h-14 rounded-2xl ${subj.iconBox} flex items-center justify-center text-2xl font-bold shadow-sm`;
+      document.getElementById('grade-view-icon').textContent = subj.symbol;
+      document.getElementById('grade-view-title').textContent = subj.name[sectorLang];
+      document.getElementById('grade-view-desc').textContent = subj.desc[sectorLang];
+
+      const grid = document.getElementById('grades-grid');
+      grid.innerHTML = GRADES.map(g => {
+        const topicsArr = subj.topics[g]?.[sectorLang] || [];
+        const gNotesCount = notes.filter(n => Number(n.grade) === g).length;
+        return `
+          <button type="button" onclick="openGradeTopics('${subj.id}', ${g})"
+            class="topic-card rounded-[24px] p-5 text-left flex flex-col justify-between gap-4 group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-lg font-bold text-[#383F51]">${t().gradeLabel(g)}</span>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${subj.chip}">${t().notesCount(gNotesCount)}</span>
+              </div>
+              <p class="text-xs text-[#383F51]/70 leading-relaxed">
+                ${topicsArr.slice(0, 2).join(' • ')}…
+              </p>
+            </div>
+            <div class="text-xs font-semibold text-[#3C4F76] flex items-center justify-between pt-2 border-t border-[#3C4F76]/10">
+              <span>${t().topicsCountLabel(topicsArr.length)}</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTopicsScreen() {
+      const subj = CURRICULUM[routeState.subjectId];
+      const grade = routeState.grade;
+      if (!subj || !grade) return;
+
+      document.getElementById('topics-view-title').textContent = `${subj.name[sectorLang]} • ${t().gradeLabel(grade)}`;
+      document.getElementById('topics-view-sub').textContent = t().gradeSub;
+
+      const topics = subj.topics[grade]?.[sectorLang] || [];
+      const matchingNotes = sectorNotes().filter(n => n.subject === subj.id && Number(n.grade) === Number(grade));
+
+      const container = document.getElementById('topics-list');
+      container.innerHTML = topics.map(topicTitle => {
+        const topicNotes = matchingNotes.filter(n => n.topic === topicTitle);
+        const safeTopic = topicTitle.replace(/'/g, "\\'");
+
+        const notesHtml = topicNotes.length
+          ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+              ${topicNotes.map(note => {
+                const safeLink = (note.link || '').replace(/"/g, '&quot;');
+                return `
+                  <div class="note-card rounded-2xl p-4 flex flex-col justify-between gap-3 bg-white">
+                    <div>
+                      <p class="text-sm font-bold text-[#383F51]">${note.topic}</p>
+                      <p class="text-xs text-[#383F51]/70 mt-1">${note.author}</p>
+                    </div>
+                    <a href="${safeLink}" target="_blank" rel="noopener noreferrer"
+                      class="w-full text-center py-2 px-3 rounded-xl bg-[#383F51] hover:bg-[#3C4F76] text-white text-xs font-semibold transition">
+                      ${t().openNoteBtn}
+                    </a>
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+          : `<p class="text-xs text-[#383F51]/60 mt-3">${t().noNotesInTopic}</p>`;
+
+        return `
+          <div class="glass-panel rounded-[26px] p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl ${subj.iconBox} flex items-center justify-center text-sm font-bold">${subj.symbol}</span>
+                <h3 class="text-base sm:text-lg font-bold text-[#383F51]">${topicTitle}</h3>
+              </div>
+              <button onclick="openUploadModal('${subj.id}', ${grade}, '${safeTopic}')"
+                class="px-3.5 py-2 rounded-xl bg-[#DDDBF1]/80 hover:bg-[#DDDBF1] text-[#3C4F76] text-xs font-semibold transition">
+                ${t().addInTopicBtn}
+              </button>
+            </div>
+            ${notesHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentScreen() {
+      document.getElementById('view-home').classList.toggle('hidden', routeState.screen !== 'home');
+      document.getElementById('view-grades').classList.toggle('hidden', routeState.screen !== 'grades');
+      document.getElementById('view-topics').classList.toggle('hidden', routeState.screen !== 'topics');
+      renderBreadcrumb();
+
+      if (routeState.screen === 'home') renderHomeSubjects();
+      if (routeState.screen === 'grades') renderGradesScreen();
+      if (routeState.screen === 'topics') renderTopicsScreen();
+    }
+
+    function navigateHome() {
+      routeState = { screen: 'home', subjectId: null, grade: null };
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSubjectGrades(subjectId) {
+      routeState = { screen: 'grades', subjectId, grade: null };
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToGrades() {
+      routeState = { screen: 'grades', subjectId: routeState.subjectId, grade: null };
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openGradeTopics(subjectId, grade) {
+      routeState = { screen: 'topics', subjectId, grade };
+      renderCurrentScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToSubjects() {
+      document.getElementById('subjects-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openAuthModal() {
+      modalSectorChoice = sectorLang;
+      updateModalSectorButtons();
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function chooseSectorInModal(lang) {
+      modalSectorChoice = lang;
+      updateModalSectorButtons();
+    }
+
+    function updateModalSectorButtons() {
+      const ruBox = document.getElementById('modal-sector-ru');
+      const azBox = document.getElementById('modal-sector-az');
+      ruBox.className = `p-3.5 rounded-2xl border text-left transition ${
+        modalSectorChoice === 'ru'
+          ? 'bg-[#3C4F76] text-white border-[#3C4F76]'
+          : 'bg-white/80 text-[#383F51] border-[#3C4F76]/20'
+      }`;
+      azBox.className = `p-3.5 rounded-2xl border text-left transition ${
+        modalSectorChoice === 'az'
+          ? 'bg-[#3C4F76] text-white border-[#3C4F76]'
+          : 'bg-white/80 text-[#383F51] border-[#3C4F76]/20'
+      }`;
+    }
+
+    async function signInWithProvider(provider) {
+      localStorage.setItem('baku_hub_lang', modalSectorChoice);
+      const { error } = await db.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: window.location.href }
+      });
+      if (error) {
+        alert(error.message);
+      }
+    }
+
+    async function saveSectorAndClose() {
+      switchSector(modalSectorChoice);
+      closeAuthModal();
+    }
+
+    async function signOutUser() {
+      await db.auth.signOut();
+      currentUser = null;
+      document.getElementById('signed-in-box').classList.add('hidden');
+      applyStaticTranslations();
+      closeAuthModal();
+    }
+
+    function openUploadModal(subjectId = null, grade = null, topic = null) {
+      const langSelect = document.getElementById('form-lang');
+      const subjSelect = document.getElementById('form-subject');
+      const gradeSelect = document.getElementById('form-grade');
+
+      langSelect.value = sectorLang;
+      subjSelect.innerHTML = Object.values(CURRICULUM).map(s =>
+        `<option value="${s.id}">${s.name[langSelect.value]}</option>`
+      ).join('');
+
+      subjSelect.value = subjectId || routeState.subjectId || 'math';
+      gradeSelect.value = String(grade || routeState.grade || 5);
+      syncFormTopics(topic);
+
+      const authorInput = document.getElementById('form-author');
+      if (currentUser && !authorInput.value.trim()) {
+        authorInput.value = currentUser.user_metadata?.full_name || currentUser.email?.split('@')[0] || '';
+      }
+
+      document.getElementById('form-status').textContent = '';
+      document.getElementById('upload-modal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+    }
+
+    function syncFormTopics(preselectedTopic = null) {
+      const lang = document.getElementById('form-lang').value;
+      const subjId = document.getElementById('form-subject').value;
+      const grade = Number(document.getElementById('form-grade').value);
+      const topicSelect = document.getElementById('form-topic');
+
+      const subj = CURRICULUM[subjId];
+      const list = subj?.topics?.[grade]?.[lang] || [];
+      topicSelect.innerHTML = list.map(tp => `<option value="${tp.replace(/"/g, '&quot;')}">${tp}</option>`).join('');
+
+      if (preselectedTopic && list.includes(preselectedTopic)) {
+        topicSelect.value = preselectedTopic;
+      }
+    }
+
+    async function submitNote() {
+      const lang = document.getElementById('form-lang').value;
+      const subject = document.getElementById('form-subject').value;
+      const grade = Number(document.getElementById('form-grade').value);
+      const topic = document.getElementById('form-topic').value;
+      const author = document.getElementById('form-author').value.trim();
+      const link = document.getElementById('form-link').value.trim();
+      const status = document.getElementById('form-status');
+
+      if (!author || !link || !topic) {
+        status.textContent = lang === 'az' ? 'Bütün xanaları doldur.' : 'Заполни автора, тему и ссылку.';
+        return;
+      }
+
+      status.textContent = lang === 'az' ? 'Yüklənir...' : 'Публикуем...';
+
+      const { error } = await db.from('notes').insert([{
+        lang,
+        subject,
+        grade,
+        topic,
+        author,
+        author_email: currentUser?.email || null,
+        link
+      }]);
+
+      if (error) {
+        status.textContent = error.message;
+        return;
+      }
+
+      document.getElementById('form-link').value = '';
+      status.textContent = lang === 'az' ? 'Əlavə olundu!' : 'Опубликовано!';
+      await loadNotes();
+      setTimeout(() => { closeUploadModal(); }, 600);
+    }
+
+    async function loadNotes() {
+      const { data, error } = await db
+        .from('notes')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error) {
+        allNotes = data || [];
+      }
+      renderCurrentScreen();
+    }
+
+    async function initAuthListener() {
+      const { data } = await db.auth.getSession();
+      currentUser = data?.session?.user || null;
+      syncAuthUI();
+
+      db.auth.onAuthStateChange((event, session) => {
+        currentUser = session?.user || null;
+        syncAuthUI();
+        if (event === 'SIGNED_IN') {
+          openAuthModal();
+        }
+      });
+    }
+
+    function syncAuthUI() {
+      applyStaticTranslations();
+      const signedBox = document.getElementById('signed-in-box');
+      const oauthBox = document.getElementById('oauth-buttons-box');
+      if (currentUser) {
+        signedBox.classList.remove('hidden');
+        oauthBox.classList.add('hidden');
+        document.getElementById('signed-in-info').textContent = currentUser.email || 'Account active';
+      } else {
+        signedBox.classList.add('hidden');
+        oauthBox.classList.remove('hidden');
+      }
+    }
+
+    applyStaticTranslations();
+    renderCurrentScreen();
+    initAuthListener();
+    loadNotes();
+  </script>
+</body>
+</html>
